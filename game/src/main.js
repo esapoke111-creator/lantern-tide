@@ -12,6 +12,20 @@
   const ROD_LEN = 196;
   const CASTS_PER_EVENING = 12;
   const START_MIN = 17 * 60 + 45;
+  // Chapters: the chase that carries evenings. Land the chapter goal and the
+  // next chapter opens at once — progress is chased, never timed out.
+  const CHAPTERS = [
+    { name: 'SUNSET SHALLOWS', goal: 3, label: 'land 3 fish',
+      counts: function () { return true; } },
+    { name: 'DUSK HUNTERS', goal: 2, label: 'land 2 rare fish (★★★+)',
+      counts: function (c) { return c.sp.rarity >= 3; } },
+    { name: 'LANTERN DEEP', goal: 2, label: 'land 2 night fish (★★★★+)',
+      counts: function (c) { return c.sp.rarity >= 4; } },
+    { name: 'THE OLD BRASS CARP', goal: 1, label: 'land the legend',
+      counts: function (c) { return c.sp.id === 'carp'; } },
+    { name: 'LEGEND OF THE LAKE', goal: 8, label: 'complete the logbook 8/8',
+      counts: function () { return false; } },
+  ];
 
   const G = {
     mode: 'title',
@@ -51,7 +65,31 @@
     actionHeld: false,
     reelClickT: 0,
     demo: null,
+    chapter: 1,
+    chapterProgress: 0,
+    chapterBannerT: 0,
   };
+
+  function chapter() { return CHAPTERS[Math.min(G.chapter, CHAPTERS.length) - 1]; }
+
+  function chapterProgressNow() {
+    if (G.chapter >= CHAPTERS.length) return Object.keys(G.logbook).length;
+    return G.chapterProgress;
+  }
+
+  function advanceChapter(c) {
+    const ch = chapter();
+    if (G.chapter >= CHAPTERS.length) return;
+    if (!ch.counts(c)) return;
+    G.chapterProgress += 1;
+    if (G.chapterProgress >= ch.goal) {
+      G.chapter += 1;
+      G.chapterProgress = 0;
+      G.chapterBannerT = 4.2;
+      say('CHAPTER ' + G.chapter + ' — ' + chapter().name + ': ' + chapter().label + '!', 4.2);
+      LT.sfx.catchChime(5);
+    }
+  }
 
   function rod() { return LT.RODS[G.rodTier]; }
   function line() { return LT.LINES[G.lineTier]; }
@@ -272,6 +310,7 @@
     c.isNew = !G.logbook[f.sp.id];
     if (!G.logbook[f.sp.id] || f.kg > G.logbook[f.sp.id]) G.logbook[f.sp.id] = f.kg;
     G.catches.push(c);
+    advanceChapter(c);
     G.coins += c.coins;
     G.dayWorth += c.coins;
     G.totalKg += c.kg;
@@ -539,7 +578,10 @@
         LT.text(ctx, 'SURGE INCOMING — LET GO!', f.x, f.y - 74, 21, '#ffb35c', 'center', true);
       }
       if (f.phase === 'surge') {
-        LT.text(ctx, 'SURGE!', f.x, f.y - 74, 26, '#ff7a59', 'center', true);
+        ctx.font = 'bold 34px Georgia, serif';
+        const sw = ctx.measureText('SURGE! LET GO!').width + 36;
+        LT.panel(ctx, f.x - sw / 2, f.y - 112, sw, 46, 'rgba(120,32,24,0.92)');
+        LT.text(ctx, 'SURGE! LET GO!', f.x, f.y - 79, 30, '#ffe2a0', 'center', true);
       }
     }
     if (G.mode === 'leap' && G.leap) {
@@ -584,6 +626,15 @@
     LT.text(ctx, 'BUCKET ' + G.catches.length + ' fish · ' + G.totalKg.toFixed(1) + ' kg · worth ' + G.dayWorth + 'c',
       690, 51, 19, '#ffffff', 'left', true);
     LT.coinPill(ctx, 1096, 22, G.coins);
+    // Chapter chip: the goal being chased, readable at thumbnail size.
+    if (G.mode === 'ledger' || G.mode === 'catch' || G.mode === 'dayend') return;
+    const ch = chapter();
+    const chip = 'CHAPTER ' + G.chapter + ' · ' + ch.name + '  ' +
+      Math.min(chapterProgressNow(), ch.goal) + '/' + ch.goal;
+    ctx.font = 'bold 19px Georgia, serif';
+    const cw = ctx.measureText(chip).width + 40;
+    LT.panel(ctx, 18, 556, cw, 40, 'rgba(64,44,16,0.92)');
+    LT.text(ctx, chip, 18 + cw / 2, 583, 19, '#ffd98a', 'center', true);
   }
 
   function drawPrompt() {
@@ -593,6 +644,7 @@
     if (G.mode === 'wait') prompt = 'Nibble taps are lies… wait for the bobber to PLUNGE.';
     if (G.mode === 'bite') prompt = 'NOW! SPACE / click to hook!';
     if (G.mode === 'fight') prompt = G.actionHeld ? 'Reeling… watch the tension needle!' : 'HOLD SPACE / mouse to reel — release when it surges!';
+    if (G.mode === 'fight' && G.messageT > 0) prompt = '';
     if (!prompt) return;
     ctx.font = 'bold 20px Georgia, serif';
     const w = ctx.measureText(prompt).width + 44;
@@ -745,13 +797,14 @@
     ctx.fillRect(0, 0, LT.W, LT.H);
     LT.text(ctx, 'LANTERN TIDE', LT.W / 2, 196, 84, '#ffd98a', 'center', true);
     LT.text(ctx, 'one evening · twelve casts · eight fish worth logging', LT.W / 2, 240, 24, '#f5ecd7', 'center', true);
-    LT.panel(ctx, 340, 272, 600, 196);
+    LT.panel(ctx, 340, 272, 600, 228);
     const lines = [
       'Pick a spot and bait for the hour (1/2/3, Q).',
       'Hold SPACE to charge, release to cast — far casts reach deep fish.',
       'Nibble taps are lies. Strike only when the bobber PLUNGES.',
       'Hold to reel in the calm; LET GO when it surges, or the line snaps.',
       'Sell the evening in the ledger (L): better rods, lines and baits.',
+      'Clear 5 chapters, from Sunset Shallows to the Old Brass Carp.',
     ];
     lines.forEach(function (s, i) {
       LT.text(ctx, s, LT.W / 2, 312 + i * 32, 18.5, '#e8f0fc', 'center');
@@ -811,10 +864,11 @@
     drawBottomBar();
     drawMeters();
     if (G.messageT > 0 && G.message) {
-      ctx.font = 'bold 21px Georgia, serif';
-      const w = ctx.measureText(G.message).width + 44;
-      LT.panel(ctx, (LT.W - w) / 2, 136, w, 44, 'rgba(64,44,16,0.9)');
-      LT.text(ctx, G.message, LT.W / 2, 165, 21, '#ffe9b0', 'center', true);
+      ctx.font = 'bold 25px Georgia, serif';
+      const w = ctx.measureText(G.message).width + 52;
+      const my = G.mode === 'fight' ? 88 : 136;
+      LT.panel(ctx, (LT.W - w) / 2, my, w, 52, 'rgba(64,44,16,0.94)');
+      LT.text(ctx, G.message, LT.W / 2, my + 35, 25, '#ffe9b0', 'center', true);
     }
     if (G.mode === 'title') drawTitle();
     if (G.mode === 'catch') LT.drawCatchCard(ctx, G, G.t);
@@ -987,17 +1041,21 @@
       spawnAmbient();
       const carp = LT.speciesById.carp;
       G.bobber = { x: 812, y: LT.WATER_Y, landed: true, dip: 14 };
+      G.chapter = 4;
+      G.chapterProgress = 0;
       G.fight = {
-        sp: carp, kg: 6.4, distance: 56, startDistance: 82,
-        tension: 64, stamina: 0.55, phase: 'surge', phaseT: 99,
-        x: 812, y: LT.WATER_Y + 58, dir: 1,
+        sp: carp, kg: 7.6, distance: 34, startDistance: 82,
+        tension: 76, stamina: 0.55, phase: 'surge', phaseT: 99,
+        x: 812, y: LT.WATER_Y + 74, dir: 1,
       };
       G.mode = 'fight';
-      say('THE OLD BRASS CARP! Give line on the surge!', 99);
+      say('THE OLD BRASS CARP — 7.6 kg LEGEND ON THE LINE!', 99);
       splash(812, LT.WATER_Y, 26);
       ripple(812, 96);
       ripple(740, 60);
     } else if (name === 'bite') {
+      G.chapter = 3;
+      G.chapterProgress = 1;
       G.spot = 'deep';
       G.baitId = 'grub';
       G.ownedBaits = { worm: true, grub: true };
@@ -1018,6 +1076,8 @@
       splash(752, LT.WATER_Y, 18);
       ripple(752, 88);
     } else if (name === 'catch') {
+      G.chapter = 2;
+      G.chapterProgress = 1;
       G.spot = 'shallows';
       G.night = 0.34;
       G.clockMin = 18 * 60 + 45;
@@ -1034,6 +1094,8 @@
       spawnAmbient();
       G.mode = 'catch';
     } else if (name === 'ledger') {
+      G.chapter = 3;
+      G.chapterProgress = 1;
       G.spot = 'arch';
       G.baitId = 'grub';
       G.ownedBaits = { worm: true, grub: true };

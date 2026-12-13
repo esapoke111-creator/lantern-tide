@@ -1,14 +1,20 @@
-# Lantern Tide — one evening, twelve casts
+# Lantern Tide — 5 chapters, 8 species, 3 spots: read the plunge, land the legend
 
 [![make.fun bounty](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/c/best-fishing-game-20261213-1200)
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/esapoke111-creator/lantern-tide/rank.svg)](https://make.fun/c/best-fishing-game-20261213-1200)
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/esapoke111-creator/lantern-tide/reward.svg)](https://make.fun/c/best-fishing-game-20261213-1200)
+
+Entered in the make.fun bounty: https://make.fun/bounty/best-fishing-game-20261213-1200
 
 A complete fishing game that runs entirely in the browser from static files.
 You get one evening — twelve casts from sunset to full dark — on a lake with
 three spots, eight species, and a ledger that counts every catch and what the
 day was worth. Spend the coins on better rods, lines and baits, fill the
 logbook, and try to wake the Old Brass Carp before the lantern goes out.
+Five chapters carry the chase across evenings — Sunset Shallows, Dusk
+Hunters, Lantern Deep, The Old Brass Carp, Legend of the Lake — each goal
+auto-advances the moment it is landed; the chapter chip in the HUD always
+shows what you are chasing and how close you are.
 
 ## How to play
 
