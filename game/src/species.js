@@ -6,49 +6,49 @@
 
   const SPECIES = [
     {
-      id: 'minnow', name: 'Reed Minnow', rarity: 1, kg: [0.1, 0.4], coinsPerKg: 18,
+      id: 'minnow', sprite: 'fish_green', name: 'Reed Minnow', rarity: 1, kg: [0.1, 0.4], coinsPerKg: 18,
       spots: ['shallows'], depth: [0.12, 0.3], hours: 'dusk', strength: 0.25, taps: [1, 2],
       body: '#9fd8c9', belly: '#e8fff4', fin: '#5fbfa8', mark: '#2e7d6b', shape: 'small',
       note: 'Silver-green flicker between the reeds. Taps twice, then commits.',
     },
     {
-      id: 'perch', name: 'Ember Perch', rarity: 2, kg: [0.4, 1.1], coinsPerKg: 30,
+      id: 'perch', sprite: 'fish_orange', name: 'Ember Perch', rarity: 2, kg: [0.4, 1.1], coinsPerKg: 30,
       spots: ['shallows', 'arch'], depth: [0.25, 0.45], hours: 'any', strength: 0.45, taps: [2, 3],
       body: '#f28c4b', belly: '#ffe3b3', fin: '#c6532e', mark: '#8a3b1d', shape: 'perch',
       note: 'Orange bars like banked coals. Bold at last light, sulky after dark.',
     },
     {
-      id: 'trout', name: 'Starback Trout', rarity: 3, kg: [0.8, 2.6], coinsPerKg: 42,
+      id: 'trout', sprite: 'fish_blue', name: 'Starback Trout', rarity: 3, kg: [0.8, 2.6], coinsPerKg: 42,
       spots: ['shallows', 'arch'], depth: [0.3, 0.55], hours: 'dusk', strength: 0.65, taps: [1, 3],
       body: '#7d9fd1', belly: '#f2e9ff', fin: '#e58bb1', mark: '#ffffff', shape: 'trout',
       note: 'A violet back dusted with white stars. Runs sideways when hooked.',
     },
     {
-      id: 'pike', name: 'Glass Pike', rarity: 3, kg: [1.2, 3.4], coinsPerKg: 48,
+      id: 'pike', sprite: 'fish_grey_long_a', name: 'Glass Pike', rarity: 3, kg: [1.2, 3.4], coinsPerKg: 48,
       spots: ['arch'], depth: [0.4, 0.65], hours: 'any', strength: 0.8, taps: [0, 1],
       body: '#bfe8dd', belly: '#ffffff', fin: '#7fc4b2', mark: '#3d8a76', shape: 'pike',
       note: 'Nearly see-through, all jaw. Barely nibbles — watch the bobber, not the ripples.',
     },
     {
-      id: 'eel', name: 'Velvet Eel', rarity: 4, kg: [0.9, 2.8], coinsPerKg: 58,
+      id: 'eel', sprite: 'fish_grey_long_b', name: 'Velvet Eel', rarity: 4, kg: [0.9, 2.8], coinsPerKg: 58,
       spots: ['arch', 'deep'], depth: [0.55, 0.85], hours: 'night', strength: 0.85, taps: [3, 5],
       body: '#4a3a6b', belly: '#9a86c8', fin: '#2e2350', mark: '#c9b8ff', shape: 'eel',
       note: 'A ribbon of dark velvet. Teases with five soft taps before the real bite.',
     },
     {
-      id: 'catfish', name: 'Mooncatfish', rarity: 4, kg: [2.0, 5.5], coinsPerKg: 52,
+      id: 'catfish', sprite: 'fish_brown', name: 'Mooncatfish', rarity: 4, kg: [2.0, 5.5], coinsPerKg: 52,
       spots: ['deep'], depth: [0.65, 0.92], hours: 'night', strength: 1.05, taps: [2, 4],
       body: '#5b6b8c', belly: '#cfd8ec', fin: '#39466b', mark: '#e8eefc', shape: 'catfish',
       note: 'Whiskers like moonbeams, weight like a wet sandbag. Surges in long pulls.',
     },
     {
-      id: 'koi', name: 'Lantern Koi', rarity: 5, kg: [1.5, 4.2], coinsPerKg: 85,
+      id: 'koi', sprite: 'fish_pink', name: 'Lantern Koi', rarity: 5, kg: [1.5, 4.2], coinsPerKg: 85,
       spots: ['deep'], depth: [0.35, 0.6], hours: 'night', strength: 0.9, taps: [1, 2],
       body: '#ffb347', belly: '#fff3d6', fin: '#ff8c42', mark: '#d94f30', shape: 'koi', glow: true,
       note: 'It carries its own light. Glow grubs draw it up from the deep hole.',
     },
     {
-      id: 'carp', name: 'Old Brass Carp', rarity: 5, kg: [4.5, 8.0], coinsPerKg: 110,
+      id: 'carp', sprite: 'fish_red', name: 'Old Brass Carp', rarity: 5, kg: [4.5, 8.0], coinsPerKg: 110,
       spots: ['deep', 'arch'], depth: [0.6, 0.95], hours: 'night', strength: 1.35, taps: [4, 6],
       body: '#c9973f', belly: '#f7e3ae', fin: '#9a6f24', mark: '#6e4f14', shape: 'carp', legend: true,
       note: 'The lake\u2019s old coin, scarred and brass-bright. A silver spoon may wake it.',
@@ -64,7 +64,7 @@
 
   // Draw one fish centred at (x, y), facing dir (+1 right, -1 left).
   // size is body length in pixels; t drives the tail beat; thrash 0..1 bends it harder.
-  function drawFish(ctx, sp, x, y, size, dir, t, thrash) {
+  function drawFishProcedural(ctx, sp, x, y, size, dir, t, thrash) {
     const bend = Math.sin(t * (6 + thrash * 10)) * (0.08 + thrash * 0.22);
     const L = size;
     const shapes = {
@@ -248,9 +248,61 @@
     ctx.restore();
   }
 
+
+  // CC0 sprite art: Kenney Fish Pack (kenney.nl), public domain — see
+  // game/assets/LICENSE-KENNEY.txt. Procedural fish stays as load fallback.
+  const spriteCache = {};
+  function spriteImg(name) {
+    if (!spriteCache[name]) {
+      const img = new Image();
+      img.src = 'assets/' + name + '.png';
+      spriteCache[name] = img;
+    }
+    return spriteCache[name];
+  }
+  for (const s of SPECIES) spriteImg(s.sprite);
+  const DECOR = ['seaweed_green_a', 'seaweed_green_c', 'seaweed_pink_a',
+    'seaweed_orange_a', 'bubble_a', 'bubble_b', 'rock_a'];
+  for (const d of DECOR) spriteImg(d);
+
+  // Sprite fish: chunky CC0 body, tail-beat wobble + thrash shake on top.
+  function drawFish(ctx, sp, x, y, size, dir, t, thrash) {
+    const img = spriteImg(sp.sprite);
+    if (!img.complete || !img.naturalWidth) {
+      drawFishProcedural(ctx, sp, x, y, size, dir, t, thrash);
+      return;
+    }
+    const L = size * 1.18;
+    const wob = Math.sin(t * (6 + thrash * 11)) * (0.05 + thrash * 0.16);
+    const squash = 1 + Math.sin(t * (6 + thrash * 11) + 1.2) * (0.03 + thrash * 0.07);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir, 1);
+    ctx.rotate(wob);
+    if (sp.glow || sp.legend) {
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, L * 0.85);
+      g.addColorStop(0, sp.legend ? 'rgba(255,205,90,0.50)' : 'rgba(255,170,190,0.45)');
+      g.addColorStop(1, 'rgba(255,190,80,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, L * 0.85, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.drawImage(img, -L / 2, -L / 2 * squash, L, L * squash);
+    ctx.restore();
+  }
+
+  function drawDecor(ctx, name, x, y, size, alpha) {
+    const img = spriteImg(name);
+    if (!img.complete || !img.naturalWidth) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+    ctx.restore();
+  }
+
   window.LT = window.LT || {};
   window.LT.SPECIES = SPECIES;
   window.LT.speciesById = byId;
   window.LT.drawFish = drawFish;
+  window.LT.drawDecor = drawDecor;
   window.LT.rarityStars = rarityStars;
 })();

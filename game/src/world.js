@@ -498,6 +498,21 @@
       window.LT.drawFish(ctx, a.sp, a.x, a.y, a.size, a.dir, view.t + a.phase, 0);
       ctx.restore();
     }
+    // CC0 Kenney decor: seaweed beds, rocks and rising bubbles dress the lakebed.
+    if (window.LT.drawDecor) {
+      const beds = [[430, 'seaweed_green_a', 150], [620, 'seaweed_pink_a', 120],
+        [830, 'seaweed_green_c', 170], [1030, 'seaweed_orange_a', 130],
+        [1180, 'seaweed_green_a', 150], [540, 'rock_a', 90], [960, 'rock_a', 110]];
+      for (const [bx, name, bs] of beds) {
+        const sway = Math.sin(view.t * 1.3 + bx) * 4;
+        window.LT.drawDecor(ctx, name, bx + sway, 668, bs, 0.92);
+      }
+      for (let i = 0; i < 9; i++) {
+        const bx = 380 + ((i * 137) % 820);
+        const by = 640 - ((view.t * (14 + i * 3) + i * 90) % 250);
+        window.LT.drawDecor(ctx, i % 2 ? 'bubble_a' : 'bubble_b', bx, by, 26 + (i % 3) * 10, 0.55);
+      }
+    }
     drawDockAndAngler(ctx, view.night, view.t, view);
     drawFireflies(ctx, view.night, view.t);
   }

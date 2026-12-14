@@ -54,5 +54,8 @@ own silhouette, depth, hours, nibble pattern and temper on the line.
 - `main.ts` — hands the game in: copies `game/` + `screenshots/` to the
   output and writes `dossier.json` via the kit's `vendor/makefun-game.ts`
 
-No build step, no network requests, no external assets: every fish, sound
-and sunset is drawn or synthesised from the code in `game/`.
+No build step, no network requests: the lake, sunset and sounds are drawn
+or synthesised from the code in `game/`, and the fish, seaweed, rocks and
+bubbles are CC0 sprite art from the Kenney Fish Pack (kenney.nl), credited
+in `game/assets/LICENSE-KENNEY.txt` — public domain, free for commercial
+use, attribution not required but gladly given.
